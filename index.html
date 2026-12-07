@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Harvest Moon: Echoes of Teradea Crop &amp; Mutation Planner</title>
+<style>
+  :root {
+    --bg: #15171e;
+    --panel: #1f222c;
+    --border: #363a48;
+    --text: #e8e9ee;
+    --muted: #949aad;
+    --accent: #4c8c6b;
+    --neg: #a2555a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.4;
+  }
+  main {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 24px 16px 64px;
+  }
+  h1 {
+    font-size: 1.4rem;
+    margin: 0 0 4px;
+  }
+  h2 {
+    font-size: 1.1rem;
+    margin: 0 0 12px;
+  }
+  p.sub {
+    color: var(--muted);
+    margin: 0 0 24px;
+    font-size: 0.9rem;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 20px;
+  }
+  label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  select, input[type="search"] {
+    padding: 10px;
+    font-size: 1rem;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    width: 100%;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 4px;
+  }
+  .controls > div {
+    min-width: 140px;
+    flex: 1;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+    margin-top: 16px;
+  }
+  th, td {
+    text-align: left;
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  th {
+    color: var(--muted);
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+  }
+  th.active {
+    color: var(--text);
+  }
+  th .arrow {
+    font-size: 0.75em;
+    margin-left: 4px;
+  }
+  td.num, th.num {
+    text-align: right;
+  }
+  td.money.pos {
+    color: var(--accent);
+  }
+  td.money.neg {
+    color: var(--neg);
+  }
+  .empty {
+    color: var(--muted);
+    font-size: 0.9rem;
+    padding: 12px 0;
+  }
+  .table-scroll {
+    overflow-x: auto;
+  }
+  .family-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+  .family-card h3 {
+    margin: 0 0 6px;
+    font-size: 1rem;
+  }
+  .family-card p {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .family-card dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px 10px;
+    margin: 0;
+    font-size: 0.85rem;
+  }
+  .family-card dt {
+    color: var(--muted);
+  }
+  .family-card dd {
+    margin: 0;
+  }
+  .family-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  footer {
+    color: var(--muted);
+    font-size: 0.78rem;
+    border-top: 1px solid var(--border);
+    padding-top: 16px;
+    margin-top: 32px;
+  }
+  footer p { margin: 0 0 6px; }
+  footer a { color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Harvest Moon: Echoes of Teradea Crop &amp; Mutation Planner</h1>
+  <p class="sub">All 160 crops and soil mutations: soil, best season, days to grow, harvests, shipping price, seed price, and derived profit. Filter, sort, and compare a crop family's mutations below.</p>
+
+  <div class="panel">
+    <div class="controls">
+      <div>
+        <label for="family-select">Family</label>
+        <select id="family-select">
+          <option value="all">All families</option>
+        </select>
+      </div>
+      <div>
+        <label for="soil-select">Soil</label>
+        <select id="soil-select">
+          <option value="all">All soils</option>
+        </select>
+      </div>
+      <div>
+        <label for="season-select">Season</label>
+        <select id="season-select">
+          <option value="all">All seasons</option>
+        </select>
+      </div>
+      <div>
+        <label for="search-input">Search</label>
+        <input type="search" id="search-input" placeholder="Crop name&hellip;">
+      </div>
+    </div>
+    <div class="table-scroll">
+    <table id="crop-table">
+      <thead>
+        <tr>
+          <th data-key="name">Crop<span class="arrow"></span></th>
+          <th data-key="family">Family<span class="arrow"></span></th>
+          <th data-key="soil">Soil<span class="arrow"></span></th>
+          <th data-key="seasonLabel">Season<span class="arrow"></span></th>
+          <th class="num" data-key="daysToGrow">Days<span class="arrow"></span></th>
+          <th data-key="harvestsRaw">Harvests<span class="arrow"></span></th>
+          <th class="num" data-key="seedPrice">Seed price<span class="arrow"></span></th>
+          <th class="num" data-key="shippingPrice">Shipping price<span class="arrow"></span></th>
+          <th class="num" data-key="profitPerHarvest">Profit / harvest<span class="arrow"></span></th>
+          <th class="num" data-key="profitPerDay">Profit / day (1st harvest)<span class="arrow"></span></th>
+        </tr>
+      </thead>
+      <tbody id="crop-tbody"></tbody>
+    </table>
+    </div>
+    <div id="empty-msg" class="empty" style="display:none;">No crops match this filter.</div>
+  </div>
+
+  <div class="panel">
+    <h2>Family view</h2>
+    <p class="sub" style="margin-bottom:16px;">Pick a crop family to see the base crop and every regional mutation side by side.</p>
+    <div class="controls">
+      <div>
+        <label for="family-view-select">Family</label>
+        <select id="family-view-select"></select>
+      </div>
+    </div>
+    <div id="family-grid" class="family-grid"></div>
+  </div>
+
+  <footer id="disclosure">
+    <p>Data source: <a href="https://bloxodes.com/wiki/harvest-moon-echoes-of-teradea/crops" target="_blank" rel="noopener">bloxodes.com/wiki/harvest-moon-echoes-of-teradea/crops</a> (page 1) and <a href="https://bloxodes.com/wiki/harvest-moon-echoes-of-teradea/crops/page/2" target="_blank" rel="noopener">page 2</a>. Fetched 2026-12-07.</p>
+    <p>160 crops and mutations parsed across 21 families. Profit per harvest is shipping price minus seed price for one harvest. Profit per day divides that by days to grow, counting only the first harvest &mdash; crops that regrow (shown in the Harvests column, e.g. "2, regrows in 2 days") keep earning from the same seed afterward, so this understates them. 5 crops (Desert Herb, Desert Corn, Desert Lettuce, Desert Dragon Pineapple, Sand Kale) have no seed price in the source &mdash; they are obtained only by growing their parent crop, not bought &mdash; so their profit columns are blank rather than guessed.</p>
+    <p>Single source; verify in game before committing real playtime.</p>
+  </footer>
+</main>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var families = Array.from(new Set(CROPS.map(function (c) { return c.family; }))).sort();
+  var soils = Array.from(new Set(CROPS.map(function (c) { return c.soil; }))).sort();
+  var seasons = ["Spring", "Summer", "Fall", "Winter"];
+
+  function fillSelect(select, values, allLabel) {
+    if (allLabel) {
+      var opt = document.createElement("option");
+      opt.value = "all";
+      opt.textContent = allLabel;
+      select.appendChild(opt);
+    }
+    values.forEach(function (v) {
+      var o = document.createElement("option");
+      o.value = v;
+      o.textContent = v;
+      select.appendChild(o);
+    });
+  }
+
+  var familySelect = document.getElementById("family-select");
+  fillSelect(familySelect, families, "All families");
+
+  var soilSelect = document.getElementById("soil-select");
+  fillSelect(soilSelect, soils, "All soils");
+
+  var seasonSelect = document.getElementById("season-select");
+  fillSelect(seasonSelect, seasons, "All seasons");
+
+  var tbody = document.getElementById("crop-tbody");
+  var emptyMsg = document.getElementById("empty-msg");
+  var headers = document.querySelectorAll("#crop-table th[data-key]");
+  var searchInput = document.getElementById("search-input");
+
+  var sortKey = "name";
+  var sortDir = 1;
+
+  function currentRows() {
+    var family = familySelect.value;
+    var soil = soilSelect.value;
+    var season = seasonSelect.value;
+    var query = searchInput.value.trim().toLowerCase();
+    var rows = CROPS.filter(function (c) {
+      var matchesFamily = family === "all" || c.family === family;
+      var matchesSoil = soil === "all" || c.soil === soil;
+      var matchesSeason = season === "all" || c.seasons.indexOf(season) !== -1;
+      var matchesQuery = query === "" || c.name.toLowerCase().indexOf(query) !== -1;
+      return matchesFamily && matchesSoil && matchesSeason && matchesQuery;
+    });
+    rows = rows.slice();
+    rows.sort(function (a, b) {
+      var av = a[sortKey];
+      var bv = b[sortKey];
+      if (av === null || av === undefined) av = -Infinity;
+      if (bv === null || bv === undefined) bv = -Infinity;
+      if (typeof av === "string") {
+        return sortDir * av.localeCompare(bv);
+      }
+      return sortDir * (av - bv);
+    });
+    return rows;
+  }
+
+  function moneyCell(value) {
+    var td = document.createElement("td");
+    if (value === null || value === undefined) {
+      td.className = "num money";
+      td.textContent = "—";
+      return td;
+    }
+    td.className = "num money " + (value < 0 ? "neg" : "pos");
+    td.textContent = value;
+    return td;
+  }
+
+  function textCell(value, className) {
+    var td = document.createElement("td");
+    if (className) td.className = className;
+    td.textContent = value;
+    return td;
+  }
+
+  function render() {
+    var rows = currentRows();
+    tbody.innerHTML = "";
+    if (rows.length === 0) {
+      emptyMsg.style.display = "block";
+      return;
+    }
+    emptyMsg.style.display = "none";
+
+    rows.forEach(function (c) {
+      var tr = document.createElement("tr");
+      tr.appendChild(textCell(c.name));
+      tr.appendChild(textCell(c.family));
+      tr.appendChild(textCell(c.soil));
+      tr.appendChild(textCell(c.seasonLabel));
+      tr.appendChild(textCell(c.daysToGrow, "num"));
+      tr.appendChild(textCell(c.harvestsRaw));
+      tr.appendChild(textCell(c.seedPriceRaw, "num"));
+      tr.appendChild(textCell(c.shippingPriceRaw, "num"));
+      tr.appendChild(moneyCell(c.profitPerHarvest));
+      tr.appendChild(moneyCell(c.profitPerDay));
+      tbody.appendChild(tr);
+    });
+  }
+
+  headers.forEach(function (th) {
+    th.addEventListener("click", function () {
+      var key = th.getAttribute("data-key");
+      if (sortKey === key) {
+        sortDir = -sortDir;
+      } else {
+        sortKey = key;
+        sortDir = key === "name" || key === "family" || key === "soil" || key === "seasonLabel" || key === "harvestsRaw" ? 1 : -1;
+      }
+      headers.forEach(function (h) {
+        h.classList.remove("active");
+        h.querySelector(".arrow").textContent = "";
+      });
+      th.classList.add("active");
+      th.querySelector(".arrow").textContent = sortDir === 1 ? "↑" : "↓";
+      render();
+    });
+  });
+
+  familySelect.addEventListener("change", render);
+  soilSelect.addEventListener("change", render);
+  seasonSelect.addEventListener("change", render);
+  searchInput.addEventListener("input", render);
+  render();
+
+  // Family view
+  var familyViewSelect = document.getElementById("family-view-select");
+  fillSelect(familyViewSelect, families, null);
+  var familyGrid = document.getElementById("family-grid");
+
+  function moneyText(value) {
+    return value === null || value === undefined ? "—" : String(value);
+  }
+
+  function renderFamilyView() {
+    var family = familyViewSelect.value;
+    var members = CROPS.filter(function (c) { return c.family === family; });
+    familyGrid.innerHTML = "";
+    members.forEach(function (c) {
+      var card = document.createElement("div");
+      card.className = "family-card";
+
+      var h3 = document.createElement("h3");
+      h3.textContent = c.name;
+      card.appendChild(h3);
+
+      var p = document.createElement("p");
+      p.textContent = c.description;
+      card.appendChild(p);
+
+      var dl = document.createElement("dl");
+      var fields = [
+        ["Soil", c.soil],
+        ["Season", c.seasonLabel],
+        ["Days to grow", c.daysToGrow],
+        ["Harvests", c.harvestsRaw],
+        ["Seed price", c.seedPriceRaw],
+        ["Shipping price", c.shippingPriceRaw],
+        ["Profit / harvest", moneyText(c.profitPerHarvest)],
+        ["Profit / day", moneyText(c.profitPerDay)],
+      ];
+      fields.forEach(function (pair) {
+        var dt = document.createElement("dt");
+        dt.textContent = pair[0];
+        var dd = document.createElement("dd");
+        dd.textContent = pair[1];
+        dl.appendChild(dt);
+        dl.appendChild(dd);
+      });
+      card.appendChild(dl);
+      familyGrid.appendChild(card);
+    });
+  }
+
+  familyViewSelect.addEventListener("change", renderFamilyView);
+  renderFamilyView();
+})();
+</script>
+</body>
+</html>
